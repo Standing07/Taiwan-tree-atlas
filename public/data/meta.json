@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-07-28",
+  "cities": [
+    {
+      "key": "taipei",
+      "city": "臺北市",
+      "count": 91841,
+      "speciesCount": 290,
+      "heightCoverage": 0.999,
+      "center": [
+        121.5636,
+        25.0478
+      ],
+      "source": "臺北市政府工務局公園路燈工程管理處「臺北市行道樹及公園樹木分布圖」",
+      "sourceYear": 2026,
+      "license": "政府資料開放授權條款第1版",
+      "note": null,
+      "hasHole": true,
+      "status": "ok"
+    },
+    {
+      "key": "taichung",
+      "city": "臺中市",
+      "count": 118403,
+      "speciesCount": 437,
+      "heightCoverage": 1,
+      "center": [
+        120.6736,
+        24.1477
+      ],
+      "source": "臺中市政府建設局「臺中市行道樹分佈圖」",
+      "sourceYear": 2020,
+      "license": "政府資料開放授權條款第1版",
+      "note": "臺中資料調查基準為 2020 年樹籍普查。",
+      "hasHole": true,
+      "status": "ok"
+    },
+    {
+      "key": "chiayi",
+      "city": "嘉義縣",
+      "count": 92,
+      "speciesCount": 17,
+      "heightCoverage": 0.902,
+      "center": [
+        120.29,
+        23.46
+      ],
+      "source": "嘉義縣政府「嘉義縣受保護樹木」",
+      "sourceYear": 2025,
+      "license": "政府資料開放授權條款第1版",
+      "note": "嘉義目前僅公開「受保護樹木」名單，非全量行道樹；嘉義市綠圖台未提供開放下載授權，暫未納入。",
+      "hasHole": true,
+      "status": "ok"
+    },
+    {
+      "key": "taoyuan",
+      "city": "桃園市",
+      "count": 595,
+      "speciesCount": 47,
+      "heightCoverage": 1,
+      "center": [
+        121.3,
+        24.97
+      ],
+      "source": "桃園市政府農業局「桃園市受保護樹木資料」",
+      "sourceYear": 2026,
+      "license": "政府資料開放授權條款第1版",
+      "note": "桃園目前僅公開「受保護樹木」名單（老樹、珍貴樹木），非全量行道樹。",
+      "hasHole": true,
+      "status": "ok"
+    }
+  ],
+  "pending": [
+    {
+      "key": "newtaipei",
+      "city": "新北市",
+      "center": [
+        121.46,
+        25.01
+      ],
+      "zoom": 11,
+      "status": "pending",
+      "note": "新北市僅公開「路段統計」（533 條路的樹種與數量），未提供逐棵座標，故無法上圖。",
+      "source": "新北市政府（僅路段統計）",
+      "sourceUrl": "https://data.gov.tw/dataset/125339"
+    },
+    {
+      "key": "tainan",
+      "city": "臺南市",
+      "center": [
+        120.21,
+        23
+      ],
+      "zoom": 11,
+      "status": "pending",
+      "note": "臺南市僅公開行政區層級的樹種與數量統計，未提供逐棵座標。",
+      "source": "臺南市政府（僅行政區統計）",
+      "sourceUrl": "https://data.gov.tw/"
+    },
+    {
+      "key": "kaohsiung",
+      "city": "高雄市",
+      "center": [
+        120.31,
+        22.63
+      ],
+      "zoom": 12,
+      "status": "pending",
+      "note": "高雄市開放資料平台目前僅有「列管特定紀念樹木清冊」（數百筆），且平台擋自動下載；全量行道樹資料洽談中。",
+      "source": "高雄市政府農業局（資料洽談中）",
+      "sourceUrl": "https://data.gov.tw/dataset/87275"
+    }
+  ],
+  "disclaimer": "本站資料整理自各機關公開資料集，版權歸原機關所有。每筆資料標示來源與年份。"
+}
