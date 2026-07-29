@@ -4,7 +4,7 @@ import { loadCity } from '../lib/data';
 import { findRoad, treesOnRoad, treeIdsOnRoad, roadHoleId, bestMonths, type RoadStat } from '../lib/roads';
 import { speciesColorCss } from '../lib/species';
 import { phenoFor, phenoHex, MONTH_LABEL } from '../lib/phenology';
-import { store, violatesPolicy, rateLimited, timeAgo, recentComments, type TreeComment } from '../lib/comments';
+import { store, violatesPolicy, rateLimited, timeAgo, recentComments, storageNote, type TreeComment } from '../lib/comments';
 import type { CityData, Tree } from '../types';
 
 export default function RoadPage() {
@@ -36,9 +36,9 @@ export default function RoadPage() {
   // 這條路的留言 = 留給整條路的 + 留給路上任何一棵樹的
   async function refresh(c: CityData) {
     const ids = treeIdsOnRoad(c, road);
-    const roadMsgs = await store.list(holeId);
-    const all = recentComments(999).filter((m) => ids.has(m.treeId));
-    setComments([...roadMsgs, ...all].sort((a, b) => b.createdAt - a.createdAt));
+    const [roadMsgs, recent] = await Promise.all([store.list(holeId), recentComments(999)]);
+    const onThisRoad = recent.filter((m) => ids.has(m.treeId));
+    setComments([...roadMsgs, ...onThisRoad].sort((a, b) => b.createdAt - a.createdAt));
   }
 
   async function submit(e: React.FormEvent) {
@@ -161,7 +161,7 @@ export default function RoadPage() {
             <span className="text-xs text-gray-400">{comments.length} 則</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            留給整條路的話，和留給路上每一棵樹的話，都會出現在這裡。
+            留給整條路的話，和留給路上每一棵樹的話，都會出現在這裡。{storageNote}
           </p>
           <form onSubmit={submit} className="mt-3">
             <input

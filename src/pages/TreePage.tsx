@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { findTreeById } from '../lib/data';
 import { normalizeRoad } from '../lib/roads';
 import { speciesColorCss } from '../lib/species';
-import { store, violatesPolicy, rateLimited, timeAgo, type TreeComment } from '../lib/comments';
+import { store, violatesPolicy, rateLimited, timeAgo, storageNote, type TreeComment } from '../lib/comments';
 import type { Tree } from '../types';
 
 export default function TreePage() {
@@ -89,7 +89,7 @@ export default function TreePage() {
             <span className="text-xs text-gray-400">{comments.length} 則悄悄話</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">
-            把想說的話留給這棵樹。留言公開、任何人都看得到，請友善。
+            把想說的話留給這棵樹。{storageNote}
           </p>
 
           <form onSubmit={submit} className="mt-3">
@@ -132,9 +132,6 @@ export default function TreePage() {
             ))}
           </div>
 
-          <div className="mt-4 text-[11px] text-gray-400 leading-tight border-t border-gray-100 pt-2">
-            留言目前存在你的瀏覽器（示範版）；正式上線會改為共用雲端資料庫，讓大家互相看得到。
-          </div>
         </div>
       </div>
     </div>

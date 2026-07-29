@@ -7,14 +7,22 @@ import { recentComments, timeAgo, type TreeComment } from '../lib/comments';
 export default function TreeHolePanel({ hidden }: { hidden?: boolean }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<TreeComment[]>([]);
+  const [count, setCount] = useState(0);
+  const [loading, setLoading] = useState(false);
 
+  // 開啟時抓最新留言；同時記筆數，收起來也看得到「這裡有人說話」
   useEffect(() => {
-    if (open) setItems(recentComments(20));
+    if (!open) return;
+    setLoading(true);
+    recentComments(30).then((list) => {
+      setItems(list);
+      setCount(list.length);
+      setLoading(false);
+    });
   }, [open]);
 
-  // 收起時也要知道有幾則，給一點「這裡有人說話」的感覺
-  const [count, setCount] = useState(0);
-  useEffect(() => { setCount(recentComments(99).length); }, [open]);
+  // 進站先問一次筆數（雲端模式才有意義，失敗就當 0）
+  useEffect(() => { recentComments(99).then((l) => setCount(l.length)); }, []);
 
   if (hidden) return null;
 
@@ -27,7 +35,8 @@ export default function TreeHolePanel({ hidden }: { hidden?: boolean }) {
             <div className="text-[11px] text-gray-400">大家留給樹的話</div>
           </div>
           <div className="max-h-[40vh] overflow-y-auto thin-scroll px-3 py-2 flex flex-col gap-2">
-            {items.length === 0 && (
+            {loading && <div className="text-xs text-gray-400 text-center py-6">載入中…</div>}
+            {!loading && items.length === 0 && (
               <div className="text-xs text-gray-400 text-center py-6 leading-relaxed">
                 還沒有人留言。<br />點地圖上任一棵樹，就能對它說說話。
               </div>
