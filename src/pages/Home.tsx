@@ -220,7 +220,7 @@ export default function Home() {
                     <option key={c.key} value={c.key}>{c.city}（{c.count.toLocaleString()} 棵）</option>
                   ))}
                   {pendingCities.map((p) => (
-                    <option key={p.key} value={p.key} disabled>{p.city}（資料洽談中）</option>
+                    <option key={p.key} value={p.key} disabled title={p.note}>{p.city}（敬請期待）</option>
                   ))}
                 </select>
               ) : (
