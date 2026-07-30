@@ -35,10 +35,14 @@ export default function RoadPage() {
 
   // 這條路的留言 = 留給整條路的 + 留給路上任何一棵樹的
   async function refresh(c: CityData) {
-    const ids = treeIdsOnRoad(c, road);
-    const [roadMsgs, recent] = await Promise.all([store.list(holeId), recentComments(999)]);
-    const onThisRoad = recent.filter((m) => ids.has(m.treeId));
-    setComments([...roadMsgs, ...onThisRoad].sort((a, b) => b.createdAt - a.createdAt));
+    try {
+      const ids = treeIdsOnRoad(c, road);
+      const [roadMsgs, recent] = await Promise.all([store.list(holeId), recentComments(999)]);
+      const onThisRoad = recent.filter((m) => ids.has(m.treeId));
+      setComments([...roadMsgs, ...onThisRoad].sort((a, b) => b.createdAt - a.createdAt));
+    } catch {
+      setErr('目前連不上留言資料庫，稍後再試。');
+    }
   }
 
   async function submit(e: React.FormEvent) {
@@ -48,9 +52,13 @@ export default function RoadPage() {
     if (p) { setErr(p); return; }
     const wait = rateLimited();
     if (wait > 0) { setErr(`留言太頻繁了，請 ${wait} 秒後再試。`); return; }
-    await store.add(holeId, nick, body);
-    setBody('');
-    if (city) refresh(city);
+    try {
+      await store.add(holeId, nick, body);
+      setBody('');
+      if (city) refresh(city);
+    } catch {
+      setErr('留言沒有送出去（連不上資料庫），請稍後再試。');
+    }
   }
 
   const peak = useMemo(() => (stat ? bestMonths(stat.monthly) : []), [stat]);

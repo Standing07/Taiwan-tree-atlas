@@ -15,11 +15,15 @@ export default function TreePage() {
   const [body, setBody] = useState('');
   const [err, setErr] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
 
   useEffect(() => {
     setLoading(true);
     findTreeById(id).then((t) => { setTree(t); setLoading(false); });
-    store.list(id).then(setComments);
+    // 留言讀取失敗不該讓整頁壞掉：樹的資料照常顯示，只在樹洞區塊說明狀況
+    store.list(id)
+      .then((c) => { setComments(c); setLoadErr(null); })
+      .catch(() => setLoadErr('目前連不上留言資料庫，稍後再試。'));
   }, [id]);
 
   async function submit(e: React.FormEvent) {
@@ -30,16 +34,26 @@ export default function TreePage() {
     const wait = rateLimited();
     if (wait > 0) { setErr(`留言太頻繁了，請 ${wait} 秒後再試。`); return; }
     setSending(true);
-    await store.add(id, nick, body);
-    setBody('');
-    setComments(await store.list(id));
-    setSending(false);
+    try {
+      await store.add(id, nick, body);
+      setBody('');
+      setComments(await store.list(id));
+      setLoadErr(null);
+    } catch {
+      setErr('留言沒有送出去（連不上資料庫），請稍後再試。');
+    } finally {
+      setSending(false);
+    }
   }
 
   async function report(commentId: string) {
-    if (!confirm('檢舉這則留言？送出後會先隱藏，交由管理審核。')) return;
-    await store.report(commentId);
-    setComments(await store.list(id));
+    if (!confirm('檢舉這則留言？累積多次檢舉會自動隱藏，交由管理複查。')) return;
+    try {
+      await store.report(commentId);
+      setComments(await store.list(id));
+    } catch {
+      setErr('檢舉沒有送出去，請稍後再試。');
+    }
   }
 
   if (loading) return <Centered>正在找這棵樹…</Centered>;
@@ -117,7 +131,10 @@ export default function TreePage() {
           </form>
 
           <div className="mt-5 space-y-3">
-            {comments.length === 0 && (
+            {loadErr && (
+              <div className="text-center text-sm text-amber-700 bg-amber-50 rounded-lg py-3 px-3">{loadErr}</div>
+            )}
+            {!loadErr && comments.length === 0 && (
               <div className="text-center text-sm text-gray-400 py-6">還沒有人對這棵樹說話，當第一個吧。</div>
             )}
             {comments.map((c) => (
