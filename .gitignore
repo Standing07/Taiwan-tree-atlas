@@ -7,3 +7,6 @@ dist
 # 原始下載檔（共 280MB 以上，其中台中 KML 解壓後 236MB）不進版控。
 # 需要重跑資料管線時，執行 `npm run data:fetch` 會依官方網址重新下載。
 data-raw/
+
+# TypeScript 建置暫存
+*.tsbuildinfo
