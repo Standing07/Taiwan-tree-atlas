@@ -1,0 +1,11 @@
+// Cloudflare Workers 靜態網站設定（2026-11-11 從 Zeabur 搬來，網址 tree.mrstan.net）
+// Cloudflare 連 GitHub 後，每次 push 到 main 會自動：npm install → npm run build → npx wrangler deploy
+// 只放靜態檔案；留言直接從瀏覽器打 Supabase（金鑰在已進版控的 .env，anon key 本來就公開）
+// 找不到的檔案回 404（網站用 # 路由，不需要轉址設定）
+{
+  "name": "tree-atlas",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

@@ -118,7 +118,7 @@ npm run build         # 產出 dist/（純靜態，可放任何靜態主機）
 
 ## 上線與待辦
 
-部署流程見 [部署指南.md](部署指南.md)（GitHub → Zeabur）。
+線上網址：https://tree.mrstan.net 。部署流程見 [部署指南.md](部署指南.md)（GitHub → Cloudflare）。
 
 **已知限制**：樹洞留言目前存在各自瀏覽器（localStorage），尚未接雲端資料庫，
 因此留言不會互相看到。介面上已標示為示範版。

@@ -10,3 +10,6 @@ data-raw/
 
 # TypeScript 建置暫存
 *.tsbuildinfo
+
+# Cloudflare wrangler 本機暫存
+.wrangler
