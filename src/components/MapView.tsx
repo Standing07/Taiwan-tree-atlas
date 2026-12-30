@@ -70,6 +70,31 @@ function toPolyFC(points: MapPoint[]): GeoJSON.FeatureCollection {
   };
 }
 
+// 把底圖（OpenFreeMap liberty）調成紙本地圖的暖色，樹的顏色才是主角。
+// 只動底圖圖層；依圖層 id 判斷是水、綠地、建物還是道路。
+function warmBasemap(map: maplibregl.Map) {
+  for (const l of map.getStyle().layers) {
+    const id = l.id;
+    try {
+      if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#f3e8d2');
+      else if (l.type === 'raster') map.setPaintProperty(id, 'raster-opacity', 0.25);
+      else if (l.type === 'fill') {
+        if (/water|ocean|lake/.test(id)) map.setPaintProperty(id, 'fill-color', '#a9c3bd');
+        else if (/wood|forest/.test(id)) map.setPaintProperty(id, 'fill-color', '#c9cb9c');
+        else if (/park|grass|cemetery|pitch|track|wetland/.test(id)) map.setPaintProperty(id, 'fill-color', '#d9d7ad');
+        else if (/building/.test(id)) map.setPaintProperty(id, 'fill-color', '#e6d8bd');
+        else if (/landuse|landcover|aeroway/.test(id)) map.setPaintProperty(id, 'fill-color', '#ece0c8');
+      } else if (l.type === 'line') {
+        if (/water|river/.test(id)) map.setPaintProperty(id, 'line-color', '#a9c3bd');
+        else if (/casing/.test(id)) map.setPaintProperty(id, 'line-color', '#d5bf98');
+        else if (/motorway|trunk/.test(id)) map.setPaintProperty(id, 'line-color', '#e3bd84');
+        else if (/primary|secondary|tertiary/.test(id)) map.setPaintProperty(id, 'line-color', '#f0dcb4');
+        else if (/road|street|minor|service|bridge|tunnel/.test(id)) map.setPaintProperty(id, 'line-color', '#fbf3e0');
+      }
+    } catch { /* 個別圖層不支援就跳過 */ }
+  }
+}
+
 export default function MapView({ points, mode, center, zoom, flyTo, onSelectTree, corridor, corridorPoints, onSelectCorridor }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -93,8 +118,9 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
       maxPitch: 75,
       attributionControl: false,
     });
+    // 地圖出處放右下角（左下角會被資料面板蓋住），縮放鈕疊在它上面
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     mapRef.current = map;
     // 開發時方便在 console 操作地圖；正式打包不會包含這行
     if (import.meta.env.DEV) (window as unknown as { __map?: maplibregl.Map }).__map = map;
@@ -104,6 +130,7 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
     const setup = () => {
       if (map.getSource(PT_SRC)) return; // 已建過就跳過
       try {
+      warmBasemap(map);
       map.addSource(PT_SRC, { type: 'geojson', data: toPointFC([]) });
       map.addSource(POLY_SRC, { type: 'geojson', data: toPolyFC([]) });
       map.addLayer({
@@ -113,7 +140,7 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2, 14, 4, 17, 7],
           'circle-opacity': 0.85,
           'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 14, 0, 16, 0.6],
-          'circle-stroke-color': '#ffffff',
+          'circle-stroke-color': '#fdf7e9',
         },
       });
       map.addLayer({
@@ -154,7 +181,7 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
           'circle-color': ['get', 'hex'],
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 2, 12, 4, 16, 7],
           'circle-opacity': 0.9,
-          'circle-stroke-width': 0.8, 'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 0.8, 'circle-stroke-color': '#fdf7e9',
         },
       });
       // 用加寬的框查詢，讓「點附近」也能選到樹（樹點很小）。
@@ -192,7 +219,7 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
 
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(containerRef.current);
-    return () => { ro.disconnect(); map.remove(); mapRef.current = null; };
+    return () => { clearInterval(poll); ro.disconnect(); map.remove(); mapRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -201,6 +228,9 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
     if (!map || !map.getSource(PT_SRC)) return;
     const pts = pointsRef.current;
     (map.getSource(PT_SRC) as maplibregl.GeoJSONSource).setData(toPointFC(pts));
+    // 棵數很少時（例如桃園 12 月只有幾棵）把點放大，縮到整個縣市也看得到
+    const few = pts.length < 500;
+    map.setPaintProperty(PT_LAYER, 'circle-radius', ['interpolate', ['linear'], ['zoom'], 10, few ? 6 : 2, 14, few ? 7 : 4, 17, few ? 9 : 7]);
     // 3D 多邊形較重，只有在 3D 模式才建
     if (modeRef.current === '3d') {
       (map.getSource(POLY_SRC) as maplibregl.GeoJSONSource).setData(toPolyFC(pts));
@@ -211,7 +241,9 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
     const map = mapRef.current;
     if (!map || !map.getLayer(PT_LAYER)) return;
     const is3d = modeRef.current === '3d';
-    map.setLayoutProperty(PT_LAYER, 'visibility', is3d ? 'none' : 'visible');
+    // 樹柱實際只有約 4 公尺寬，遠看會消失：3D 模式下遠看仍用圓點，拉近到 15.5 級以上才換成樹柱
+    map.setLayerZoomRange(PT_LAYER, 0, is3d ? 15.5 : 24);
+    map.setLayerZoomRange(EXT_LAYER, is3d ? 15.5 : 0, 24);
     map.setLayoutProperty(EXT_LAYER, 'visibility', is3d ? 'visible' : 'none');
     if (is3d) (map.getSource(POLY_SRC) as maplibregl.GeoJSONSource).setData(toPolyFC(pointsRef.current));
     setBuildings(is3d);
@@ -255,7 +287,7 @@ export default function MapView({ points, mode, center, zoom, flyTo, onSelectTre
           id: 'tree-atlas-buildings', type: 'fill-extrusion',
           source: 'openmaptiles', 'source-layer': 'building', minzoom: 13,
           paint: {
-            'fill-extrusion-color': '#d9d2c5',
+            'fill-extrusion-color': '#d8c7a6',
             'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
             'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
             'fill-extrusion-opacity': 0.5,

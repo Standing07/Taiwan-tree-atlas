@@ -29,8 +29,8 @@ export default function RoutePage() {
         </p>
 
         <div className="mt-4 inline-flex bg-white rounded-xl shadow-sm overflow-hidden">
-          <button onClick={() => setTab('city')} className={`px-4 py-2 text-sm font-medium ${tab === 'city' ? 'bg-canopy text-white' : 'text-gray-700'}`}>🏙 市區道路</button>
-          <button onClick={() => setTab('freeway')} className={`px-4 py-2 text-sm font-medium ${tab === 'freeway' ? 'bg-bark text-white' : 'text-gray-700'}`}>🛣 國道</button>
+          <button onClick={() => setTab('city')} className={`px-4 py-2 text-sm font-medium ${tab === 'city' ? 'bg-canopy text-white' : 'text-gray-700'}`}>市區道路</button>
+          <button onClick={() => setTab('freeway')} className={`px-4 py-2 text-sm font-medium ${tab === 'freeway' ? 'bg-bark text-white' : 'text-gray-700'}`}>國道</button>
         </div>
 
         {tab === 'city' ? <CityRoute /> : <FreewayRoute />}
@@ -131,7 +131,7 @@ function CityRoute() {
       </div>
 
       {chosen.length === 0 ? (
-        <div className="mt-5 bg-white rounded-2xl shadow-sm p-8 text-center text-sm text-gray-400">
+        <div className="mt-5 bg-white rounded-2xl shadow-sm p-8 text-sm text-gray-400">
           還沒有選路。上面點幾條你每天會經過的路，就會出現這條路線的一年。
         </div>
       ) : (
@@ -253,7 +253,7 @@ function FreewayRoute() {
           <span className="text-sm font-normal text-gray-400 ml-2">{segs.length} 段</span>
         </h2>
         {segs.length === 0 ? (
-          <div className="text-sm text-gray-400 py-6 text-center">這個區間沒有記錄到的花況，換個里程或月份試試。</div>
+          <div className="text-sm text-gray-400 py-6">這個區間沒有記錄到的花況，換個里程或月份試試。</div>
         ) : (
           <div className="mt-4 relative pl-6">
             <div className="absolute left-2 top-2 bottom-2 w-0.5 bg-stone-200" />
@@ -264,7 +264,7 @@ function FreewayRoute() {
                   <span className="text-sm font-semibold text-gray-800">{String(p.species)}</span>
                   <span className="text-[11px] text-gray-500">{String(p.km)}</span>
                   <span className="text-[11px] rounded-full px-1.5 py-0.5 bg-stone-100 text-gray-500">
-                    {p.dir === 'N' ? '⬆ 北上' : p.dir === 'S' ? '⬇ 南下' : p.dir === 'both' ? '⬍ 雙向' : '• 未標示方向'}
+                    {p.dir === 'N' ? '↑ 北上' : p.dir === 'S' ? '↓ 南下' : p.dir === 'both' ? '↕ 雙向' : '• 未標示方向'}
                   </span>
                 </div>
                 <div className="text-[11px] text-gray-400 mt-0.5">

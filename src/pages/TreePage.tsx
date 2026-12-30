@@ -59,7 +59,7 @@ export default function TreePage() {
   if (loading) return <Centered>正在找這棵樹…</Centered>;
   if (!tree) return (
     <Centered>
-      <div className="text-center">
+      <div>
         <div className="text-gray-600 mb-3">找不到這棵樹（編號 {id}）。</div>
         <Link to="/" className="text-leaf hover:underline">← 回地圖</Link>
       </div>
@@ -99,7 +99,7 @@ export default function TreePage() {
         {/* 樹洞 */}
         <div className="mt-5 bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-bold text-canopy">🌳 這棵樹的樹洞</h2>
+            <h2 className="text-lg font-bold text-canopy">這棵樹的樹洞</h2>
             <span className="text-xs text-gray-400">{comments.length} 則悄悄話</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">
@@ -132,10 +132,10 @@ export default function TreePage() {
 
           <div className="mt-5 space-y-3">
             {loadErr && (
-              <div className="text-center text-sm text-amber-700 bg-amber-50 rounded-lg py-3 px-3">{loadErr}</div>
+              <div className="text-sm text-amber-700 bg-amber-50 rounded-lg py-3 px-3">{loadErr}</div>
             )}
             {!loadErr && comments.length === 0 && (
-              <div className="text-center text-sm text-gray-400 py-6">還沒有人對這棵樹說話，當第一個吧。</div>
+              <div className="text-sm text-gray-400 py-6">還沒有人對這棵樹說話，當第一個吧。</div>
             )}
             {comments.map((c) => (
               <div key={c.id} className="border border-gray-100 rounded-xl p-3">

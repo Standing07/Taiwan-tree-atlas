@@ -24,6 +24,10 @@ export interface PhenoEntry {
   hex: string;
   /** 特定月份改用不同顏色（例如台灣欒樹由黃花轉紅果） */
   hexByMonth?: Record<number, string>;
+  /** 只比對完全相同的名稱，不做部分比對 */
+  exact?: boolean;
+  /** 同一種樹在其他月份另有變色期（例如大花紫薇夏天開花、冬天葉轉紅） */
+  foliage?: { months: number[]; colorName: string; hex: string; source: string };
   /** 月份資料來源 */
   source: string;
   /** 補充說明（例如各方資料不一致） */
@@ -95,6 +99,7 @@ export const PHENOLOGY: PhenoEntry[] = [
     aliases: ['大花紫薇'],
     kind: 'bloom', months: [5, 6, 7],
     colorName: '紫', hex: '#9b5bc4',
+    foliage: { months: [12, 1], colorName: '轉深紅', hex: '#a33a22', source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）' },
     source: '園藝資料整理：花期 5–7 月；花色引臺南市政府表「紫色」',
   },
   {
@@ -158,6 +163,86 @@ export const PHENOLOGY: PhenoEntry[] = [
     colorName: '轉紅橙', hex: '#c2410c',
     source: '農業知識入口網：冬季變色之台灣原生樹種',
   },
+  // 以下各筆的月份與顏色取自國道花廊同一份官方資料，讓「市區道路」與「國道」的花期對得起來。
+  // exact：只收同名樹種——「小葉欖仁」不是「欖仁」、「紅花鐵刀木」不是「鐵刀木」。
+  {
+    name: '羊蹄甲', aliases: ['羊蹄甲'], exact: true,
+    kind: 'bloom', months: [3, 4],
+    colorName: '粉紅', hex: '#e79ab6',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '流蘇', aliases: ['流蘇', '流蘇樹'], exact: true,
+    kind: 'bloom', months: [4],
+    colorName: '白', hex: '#d9d6c6',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '珊瑚刺桐', aliases: ['珊瑚刺桐'], exact: true,
+    kind: 'bloom', months: [4, 5],
+    colorName: '紅', hex: '#c9382b',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '盾柱木', aliases: ['盾柱木'], exact: true,
+    kind: 'bloom', months: [7, 8, 9, 10],
+    colorName: '黃', hex: '#e6b422',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '海檬果', aliases: ['海檬果'], exact: true,
+    kind: 'bloom', months: [5, 6, 7, 8, 9, 10, 11],
+    colorName: '白', hex: '#d5d3c4',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '鐵刀木', aliases: ['鐵刀木'], exact: true,
+    kind: 'bloom', months: [9, 10],
+    colorName: '黃', hex: '#dfae1f',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '美人樹', aliases: ['美人樹'], exact: true,
+    kind: 'bloom', months: [10, 11],
+    colorName: '粉紅', hex: '#df7fa6',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '洋紫荊', aliases: ['洋紫荊'], exact: true,
+    kind: 'bloom', months: [11, 12, 1, 2],
+    colorName: '白', hex: '#d8cfd2',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '艷紫荊', aliases: ['艷紫荊', '豔紫荊'], exact: true,
+    kind: 'bloom', months: [10, 11, 12, 1, 2, 3],
+    colorName: '紫', hex: '#a04a9a',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '黃槐', aliases: ['黃槐'], exact: true,
+    kind: 'bloom', months: [11, 12, 1, 2, 3],
+    colorName: '黃', hex: '#eab92d',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '杜鵑', aliases: ['杜鵑'], exact: true,
+    kind: 'bloom', months: [3, 4],
+    colorName: '紅、白、桃紅', hex: '#d9527c',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '無患子', aliases: ['無患子'], exact: true,
+    kind: 'foliage', months: [11, 12, 1, 2],
+    colorName: '落葉前變色', hex: '#d49a24',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
+  {
+    name: '欖仁', aliases: ['欖仁', '欖仁樹'], exact: true,
+    kind: 'foliage', months: [12, 1],
+    colorName: '轉深紅', hex: '#9c2f22',
+    source: '交通部高速公路局「高速公路四季景觀」（政府資料開放平臺 48553，2024）',
+  },
   // 以下有花色（臺南市政府表）但查無可靠花期月份來源，故不納入花季模式：
   // 水黃皮（紫紅色）、火焰木（橙紅色）、藍花楹（藍色）、掌葉蘋婆（暗紅色）、
   // 光臘樹（白色）、茄苳（黃綠色）、樟樹（黃綠色）
@@ -175,9 +260,18 @@ export function phenoFor(species: string | null): PhenoEntry | null {
   let best: PhenoEntry | null = null;
   let bestLen = 0;
   for (const [alias, entry] of lookup) {
+    if (entry.exact) continue;
     if (species.includes(alias) && alias.length > bestLen) { best = entry; bestLen = alias.length; }
   }
   return best;
+}
+
+/** 這種樹在該月的樣子（開花或變色）；那個月沒有就回 null */
+export function phenoAt(e: PhenoEntry | null, month: number): { kind: PhenoKind; colorName: string; hex: string } | null {
+  if (!e) return null;
+  if (e.months.includes(month)) return { kind: e.kind, colorName: e.colorName, hex: phenoHex(e, month) };
+  if (e.foliage?.months.includes(month)) return { kind: 'foliage', colorName: e.foliage.colorName, hex: e.foliage.hex };
+  return null;
 }
 
 /** 某月份會開花／變色的所有物候項目 */

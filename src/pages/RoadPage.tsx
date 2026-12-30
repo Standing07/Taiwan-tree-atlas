@@ -67,7 +67,7 @@ export default function RoadPage() {
   if (loading) return <Centered>正在走過這條路…</Centered>;
   if (!stat) return (
     <Centered>
-      <div className="text-center">
+      <div>
         <div className="text-gray-600 mb-3">找不到「{road}」這條路。</div>
         <Link to="/" className="text-leaf hover:underline">← 回地圖</Link>
       </div>
@@ -145,7 +145,8 @@ export default function RoadPage() {
                     <span className="text-gray-800 flex-1">{name}</span>
                     {e && (
                       <span className="text-[11px] text-gray-400">
-                        {e.kind === 'foliage' ? '🍂' : '🌸'}{e.months.map((m) => `${m}月`).join('・')}
+                        {e.kind === 'foliage' ? '看葉 ' : '看花 '}{e.months.map((m) => `${m}月`).join('・')}
+                        {e.foliage && `，看葉 ${e.foliage.months.map((m) => `${m}月`).join('・')}`}
                       </span>
                     )}
                     <span className="text-gray-500 text-xs w-16 text-right">{n} 棵 {pct}%</span>
@@ -165,7 +166,7 @@ export default function RoadPage() {
         {/* 這條路的樹洞 */}
         <div className="mt-5 bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-bold text-canopy">🌳 這條路的樹洞</h2>
+            <h2 className="text-lg font-bold text-canopy">這條路的樹洞</h2>
             <span className="text-xs text-gray-400">{comments.length} 則</span>
           </div>
           <p className="text-xs text-gray-500 mt-1">
@@ -192,7 +193,7 @@ export default function RoadPage() {
           </form>
           <div className="mt-4 space-y-3">
             {comments.length === 0 && (
-              <div className="text-center text-sm text-gray-400 py-5">還沒有人對這條路說話。</div>
+              <div className="text-sm text-gray-400 py-5">還沒有人對這條路說話。</div>
             )}
             {comments.map((c) => (
               <div key={c.id} className="border border-gray-100 rounded-xl p-3">

@@ -31,7 +31,7 @@ export default function TreeCard({ tree, sourceLabel, onClose }: Props) {
             to={`/tree/${encodeURIComponent(tree.id)}`}
             className="flex-1 text-center bg-canopy text-white rounded-xl py-2 text-sm font-medium hover:bg-leaf transition"
           >
-            🌳 打開樹洞
+            打開樹洞
           </Link>
           <a
             href={gmaps} target="_blank" rel="noreferrer"

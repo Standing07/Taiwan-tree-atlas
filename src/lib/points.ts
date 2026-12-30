@@ -1,7 +1,7 @@
 import type { CityData } from '../types';
 import type { MapPoint } from '../components/MapView';
 import { speciesColor } from './species';
-import { phenoFor, phenoHex, hexToRgb } from './phenology';
+import { phenoFor, phenoAt, hexToRgb } from './phenology';
 
 // 由樹種平均樹高補估缺漏（供 3D 用），並標示哪些是估計值。
 export function speciesAvgHeights(city: CityData): Map<number, number> {
@@ -44,9 +44,9 @@ export function buildPoints(city: CityData, filter: FilterState): { points: MapP
   const monthColor = month
     ? new Map<number, [number, number, number]>(
         city.speciesList
-          .map((name, idx) => [idx, phenoFor(name)] as const)
-          .filter(([, e]) => e && e.months.includes(month))
-          .map(([idx, e]) => [idx, hexToRgb(phenoHex(e!, month))]),
+          .map((name, idx) => [idx, phenoAt(phenoFor(name), month)] as const)
+          .filter(([, e]) => e)
+          .map(([idx, e]) => [idx, hexToRgb(e!.hex)]),
       )
     : null;
 
@@ -75,7 +75,7 @@ export function seasonSpeciesInCity(city: CityData, month: number) {
     if (s < 0) continue;
     const name = city.speciesList[s];
     const e = phenoFor(name);
-    if (e && e.months.includes(month)) count.set(name, (count.get(name) || 0) + 1);
+    if (phenoAt(e, month)) count.set(name, (count.get(name) || 0) + 1);
   }
   return [...count.entries()]
     .map(([name, n]) => ({ name, count: n, entry: phenoFor(name)! }))

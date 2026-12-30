@@ -64,7 +64,7 @@ export function roadStats(city: CityData): RoadStat[] {
     for (const [name, n] of species) {
       const e = phenoFor(name);
       if (!e) continue;
-      for (const m of e.months) monthly[m] += n;
+      for (const m of [...e.months, ...(e.foliage?.months ?? [])]) monthly[m] += n;
     }
     out.push({
       road, count: a.count,

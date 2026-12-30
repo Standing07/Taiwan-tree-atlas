@@ -7,7 +7,7 @@ import { loadCity, loadMeta, loadFreeway, treeAt, type FreewayData } from '../li
 import { buildPoints, seasonSpeciesInCity, type FilterState } from '../lib/points';
 import { roadStats } from '../lib/roads';
 import { speciesColorCss } from '../lib/species';
-import { phenoHex, MONTH_LABEL } from '../lib/phenology';
+import { phenoFor, phenoAt, MONTH_LABEL } from '../lib/phenology';
 import { treesToKml, downloadKml, KML_LIMIT } from '../lib/kml';
 import type { CityData, Meta, Tree } from '../types';
 
@@ -22,7 +22,7 @@ export default function Home() {
   const [mode, setMode] = useState<'2d' | '3d'>('2d');
   const [selected, setSelected] = useState<Tree | null>(null);
   const [flyTo, setFlyTo] = useState<{ center: [number, number]; zoom: number } | null>(null);
-  const [panelOpen, setPanelOpen] = useState(true);
+  const [panelOpen, setPanelOpen] = useState(() => window.innerWidth >= 640); // 手機先收合，讓人先看到地圖
   const [seasonOn, setSeasonOn] = useState(false);
   const [seasonMonth, setSeasonMonth] = useState(CURRENT_MONTH);
   // 場景模式：一般人不是在平面道路上，就是在高速公路上，先選這個再選細節
@@ -39,7 +39,12 @@ export default function Home() {
 
   // 花季模式開關／月份變動 → 同步進篩選條件（buildPoints 據此決定顏色與要畫哪些樹）
   useEffect(() => {
-    setFilter((f) => ({ ...f, seasonMonth: seasonOn ? seasonMonth : null }));
+    setFilter((f) => ({
+      ...f,
+      seasonMonth: seasonOn ? seasonMonth : null,
+      // 先前點選的樹種這個月沒花的話就取消選取，否則地圖會一棵都不剩
+      species: seasonOn ? new Set([...f.species].filter((s) => phenoAt(phenoFor(s), seasonMonth))) : f.species,
+    }));
   }, [seasonOn, seasonMonth]);
 
   useEffect(() => {
@@ -60,6 +65,8 @@ export default function Home() {
   );
 
   // 前 12 大樹種（給一般模式的圖例與快篩）
+  const [showAllSpecies, setShowAllSpecies] = useState(false);
+
   const topSpecies = useMemo(() => {
     if (!city) return [];
     const count = new Map<string, number>();
@@ -121,7 +128,7 @@ export default function Home() {
           offset: p.offset ?? null,
           place: [p.county, p.city].filter(Boolean).join(''),
           color: p.color || '',
-          hex: hexOf.get(p.species)?.hex || '#7aa06b',
+          hex: hexOf.get(p.species)?.hex || '#6f8240',
           kind: 'survey',
         },
       }));
@@ -189,8 +196,16 @@ export default function Home() {
         <div className="m-3 flex flex-col gap-2 items-start">
           <div className="flex items-start gap-2 flex-wrap w-full">
             <div className="pointer-events-auto bg-white/95 backdrop-blur rounded-xl shadow px-3 py-2">
-              <div className="font-bold text-canopy leading-tight">臺灣行道樹地圖・樹洞</div>
-              <div className="text-[11px] text-gray-500">點一棵樹，聽它、也對它說說話</div>
+              {/* 四個站共用的回總站連結。全螢幕地圖沒有多餘空間擺一條橫列，
+                  所以併進既有的標題卡，放在站名上方。 */}
+              <a
+                href="https://mrstan.net"
+                className="block text-[11px] text-gray-400 transition-colors hover:text-gray-700"
+              >
+                ← Mr. Stan
+              </a>
+              <div className="site-name text-lg font-bold text-canopy leading-tight">臺灣行道樹地圖・樹洞</div>
+              <div className="text-[11px] text-gray-500">點一棵樹，看它是什麼樹，也可以留一句話給它</div>
             </div>
             {/* 第一步：你現在在哪種路上？ */}
             <div className="pointer-events-auto bg-white/95 backdrop-blur rounded-xl shadow flex overflow-hidden">
@@ -198,13 +213,13 @@ export default function Home() {
                 onClick={() => { setScene('city'); setCorridorPick(null); }}
                 className={`px-3 py-2 text-sm font-medium transition ${scene === 'city' ? 'bg-canopy text-white' : 'text-gray-700 hover:bg-gray-100'}`}
               >
-                🏙 市區道路
+                市區道路
               </button>
               <button
                 onClick={() => { setScene('freeway'); setSelected(null); }}
                 className={`px-3 py-2 text-sm font-medium transition ${scene === 'freeway' ? 'bg-bark text-white' : 'text-gray-700 hover:bg-gray-100'}`}
               >
-                🛣 國道
+                國道
               </button>
             </div>
 
@@ -260,7 +275,7 @@ export default function Home() {
               onClick={() => setSeasonOn((v) => !v)}
               className={`text-sm font-semibold px-2.5 py-1 rounded-lg whitespace-nowrap transition ${seasonOn ? 'bg-canopy text-white' : 'text-gray-700 hover:bg-gray-100'}`}
             >
-              🌸 花季模式
+              花季模式
             </button>
             {seasonOn && (
               <>
@@ -291,7 +306,7 @@ export default function Home() {
           >
             <span>
               {scene === 'freeway'
-                ? `🛣 ${fwPick === 'all' ? '國道花廊' : fwPick}・${corridorFC?.features.length ?? 0} 段`
+                ? `${fwPick === 'all' ? '國道花廊' : fwPick}・${corridorFC?.features.length ?? 0} 段`
                 : city ? `${city.city}・${points.length.toLocaleString()} 棵` : '載入中…'}
             </span>
             <span className="text-gray-400">{panelOpen ? '▾' : '▸'}</span>
@@ -316,11 +331,11 @@ export default function Home() {
               {seasonOn ? (
                 <>
                   <div className="text-[11px] text-gray-400 mb-1.5">
-                    {MONTH_LABEL[seasonMonth]}看什麼（常年花期，點選只看該樹種）
+                    {city.city}{MONTH_LABEL[seasonMonth]}有 {seasonList.reduce((n, s) => n + s.count, 0).toLocaleString()} 棵樹開花或變色（點選只看該樹種）
                   </div>
                   <div className="flex flex-col gap-1.5">
                     {seasonList.length === 0 && (
-                      <div className="text-xs text-gray-400 py-3 text-center">
+                      <div className="text-xs text-gray-400 py-3">
                         {city?.city}的資料庫裡，{MONTH_LABEL[seasonMonth]}沒有收錄花期的樹種。
                       </div>
                     )}
@@ -332,10 +347,10 @@ export default function Home() {
                           onClick={() => toggleSpecies(name)}
                           className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-left border transition ${on ? 'border-canopy bg-canopy/10' : 'border-gray-200 hover:bg-gray-50'}`}
                         >
-                          <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: phenoHex(entry, seasonMonth) }} />
+                          <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: phenoAt(entry, seasonMonth)?.hex }} />
                           <span className="text-sm text-gray-800 flex-1 truncate">{name}</span>
                           <span className="text-[11px] text-gray-400 whitespace-nowrap">
-                            {entry.kind === 'foliage' ? '🍂' : '🌸'}{entry.colorName}
+                            {phenoAt(entry, seasonMonth)?.kind === 'foliage' ? '葉' : '花'}・{phenoAt(entry, seasonMonth)?.colorName}
                           </span>
                           <span className="text-[11px] text-gray-400">{count}</span>
                         </button>
@@ -346,8 +361,11 @@ export default function Home() {
               ) : (
                 <>
                   <div className="text-[11px] text-gray-400 mb-1.5">常見樹種（點選只看該樹種）</div>
+                  {/* 2026-12-23：預設只列前 5 種。原本一次攤開 12 顆色票，
+                      加上搜尋、行政區、2D/3D、花季、道路切換、縣市下拉，
+                      第一眼要處理 7 組控制項 —— 地圖才是主角，圖例不該搶走注意力。 */}
                   <div className="flex flex-wrap gap-1.5">
-                    {topSpecies.map(([name, n]) => {
+                    {(showAllSpecies ? topSpecies : topSpecies.slice(0, 5)).map(([name, n]) => {
                       const on = filter.species.has(name);
                       return (
                         <button
@@ -360,6 +378,14 @@ export default function Home() {
                         </button>
                       );
                     })}
+                    {topSpecies.length > 5 && (
+                      <button
+                        onClick={() => setShowAllSpecies((v) => !v)}
+                        className="inline-flex items-center rounded-full border border-dashed border-gray-300 px-2 py-1 text-[12px] text-gray-500 transition hover:bg-gray-50"
+                      >
+                        {showAllSpecies ? '收起' : `其他 ${topSpecies.length - 5} 種`}
+                      </button>
+                    )}
                   </div>
                 </>
               )}
@@ -387,10 +413,10 @@ export default function Home() {
 
               <div className="mt-4 flex flex-col gap-2">
                 <Link to="/route" className="w-full text-center border border-gray-300 rounded-lg py-2 text-sm text-gray-700 hover:bg-gray-50">
-                  🧭 我的路線（串起每天經過的路）
+                  我的路線（串起每天經過的路）
                 </Link>
                 <button onClick={exportKml} className="w-full border border-gray-300 rounded-lg py-2 text-sm text-gray-700 hover:bg-gray-50">
-                  ⬇ 匯出 Google My Maps（KML）
+                  匯出 Google My Maps（KML）
                 </button>
               </div>
 
@@ -421,7 +447,7 @@ export default function Home() {
                       </div>
                     ))}
                     {freeway && freewayList.length === 0 && (
-                      <div className="text-xs text-gray-400 py-3 text-center">這個條件下沒有記錄到的花期，換個月份或國道試試。</div>
+                      <div className="text-xs text-gray-400 py-3">這個條件下沒有記錄到的花期，換個月份或國道試試。</div>
                     )}
                   </div>
                   <div className="mt-3 text-[10px] text-gray-400 leading-tight border-t border-gray-100 pt-2">
@@ -449,7 +475,7 @@ export default function Home() {
       {/* 點到國道花廊時的資訊卡 */}
       {corridorPick && (
         <div className="absolute z-20 left-3 right-3 bottom-3 sm:left-auto sm:right-3 sm:w-80 bg-white rounded-2xl shadow-2xl overflow-hidden">
-          <div className="h-1.5" style={{ background: String(corridorPick.hex || '#7aa06b') }} />
+          <div className="h-1.5" style={{ background: String(corridorPick.hex || '#6f8240') }} />
           <div className="p-4">
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -462,7 +488,7 @@ export default function Home() {
                 ) : null}
                 {corridorPick.dirLabel ? (
                   <div className="mt-1 inline-flex items-center gap-1 text-[11px] rounded-full px-2 py-0.5 bg-stone-100 text-gray-600">
-                    <span>{corridorPick.dir === 'N' ? '⬆' : corridorPick.dir === 'S' ? '⬇' : corridorPick.dir === 'both' ? '⬍' : '•'}</span>
+                    <span>{corridorPick.dir === 'N' ? '↑' : corridorPick.dir === 'S' ? '↓' : corridorPick.dir === 'both' ? '↕' : '•'}</span>
                     <span>{String(corridorPick.dirLabel)}</span>
                   </div>
                 ) : null}
@@ -492,7 +518,7 @@ export default function Home() {
       )}
 
       {/* 右下角＝心情：樹洞。與左下角的資料面板分開。 */}
-      <TreeHolePanel hidden={!!selected || !!corridorPick} />
+      <TreeHolePanel hidden={!!selected || !!corridorPick} hideOnMobile={panelOpen} />
 
       {loading && (
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/60 backdrop-blur-sm">
